@@ -7,7 +7,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from predict import load_bundle, predict_records
+try:
+    from .predict import load_bundle, predict_records
+except ImportError:  # Support running the module directly from the ml/ directory.
+    from predict import load_bundle, predict_records
 
 ROOT = Path(__file__).parent
 BUNDLE_PATH = ROOT / "models" / "isolation_forest.joblib"

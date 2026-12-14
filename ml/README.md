@@ -1,10 +1,10 @@
 # SpaceGuard ML extension
 
-This folder adds a reproducible **synthetic-data** anomaly-detection experiment beside the original browser simulation.
+This folder adds a reproducible **synthetic-data** anomaly-detection experiment and a browser-based ML dashboard alongside the original orbital simulation.
 
 ## Setup (Python 3.10+)
 
-From the repository root:
+Run these commands from the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -14,26 +14,32 @@ python ml/generate_data.py
 python ml/train.py
 ```
 
-The generator writes 12,000 labelled synthetic telemetry rows to `ml/data/telemetry.csv`. The trainer fits a StandardScaler + Isolation Forest on nominal training rows, selects a decision threshold on the held-out labelled test set for this experiment, and reports precision, recall, F1, ROC-AUC, average precision and confusion matrices for both ML and a transparent threshold baseline.
+The generator creates 12,000 labelled synthetic telemetry rows in `ml/data/telemetry.csv`. The model is a StandardScaler + Isolation Forest pipeline. It fits on nominal training rows, selects its anomaly-score threshold on a separate validation split, and reports final precision, recall, F1, ROC-AUC, average precision and confusion matrices on an untouched test split. A transparent threshold baseline is evaluated on exactly the same test rows.
 
-**Evaluation caveat:** threshold selection uses labelled held-out data, so metrics are an experimental benchmark, not an unbiased production estimate. For a rigorous final report, reserve a separate validation set for threshold tuning and a final untouched test set. All data are artificial and do not represent real spacecraft behaviour.
+**Evaluation caveat:** the synthetic patterns are deliberately injected by the generator, so these metrics measure recovery of those artificial patterns. They are not evidence of real-world satellite fault detection. No real satellite telemetry is used.
 
-## Run inference API
+## Run the ML dashboard and API
+
+Open two terminals from the repository root (with the virtual environment activated):
+
+Terminal 1 — API:
 
 ```bash
 uvicorn ml.api:app --app-dir ml --reload --port 8001
 ```
 
-Open `http://127.0.0.1:8001/docs`. Send a list of telemetry records to `POST /predict`. `GET /health` reports whether a model artifact exists.
+Terminal 2 — static web server:
 
-## Dashboard integration
+```bash
+python3 -m http.server 8000
+```
 
-The original dashboard is static HTML/JS and runs without a server. This companion API deliberately does not change that runtime. To call it from a dashboard panel, POST a JSON array containing all nine feature names listed in `ml/predict.py` to `http://127.0.0.1:8001/predict`. The browser must be served from an origin permitted by the API; configure CORS for a deployed setup. Do not expose this demo API as a real satellite control interface.
+Then open `http://127.0.0.1:8000/ml/dashboard.html`. The dashboard checks API health, displays the benchmark metrics, and sends entered telemetry to `POST /predict`. The API also exposes interactive docs at `http://127.0.0.1:8001/docs`.
 
-## Reproducibility
+## Telemetry features
 
-- Generator seed: 42 by default
-- Model seed: 42
-- Synthetic feature definitions and injected anomaly patterns: `generate_data.py`
-- Model/training/evaluation: `train.py`
-- No real telemetry or operational decision-making
+All nine fields are required: altitude (km), speed (km/s), along-track and cross-track error (km), attitude rate (degrees/s), bus power deviation (%), signal-to-noise ratio (dB), packet loss (%) and temperature (°C). The page includes a nominal example and an injected-anomaly example to demonstrate inference.
+
+## Limitations
+
+All records are artificial and simplified for software demonstration. The generated values are not an orbital dynamics simulator, not derived from TLEs, and not a validated spacecraft telemetry envelope. The API is a local demo service only; it must not be exposed as a real spacecraft command or collision-avoidance system.

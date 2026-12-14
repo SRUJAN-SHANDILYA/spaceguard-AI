@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceGuard AI · ML Anomaly Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#09111a;--panel:#111f2c;--line:#294052;--fg:#e5eef5;--muted:#9bb0c1;--accent:#69c4ef;--ok:#63d5a0;--warn:#f0bd61;--bad:#ff8275}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142b3a,var(--bg) 55%);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:28px 16px 60px}
+main{max-width:1100px;margin:auto;display:grid;gap:18px}.head{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(27px,4vw,40px);margin:0;letter-spacing:.02em}h2{font-size:15px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+p{color:var(--muted);margin:5px 0}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--warn);font-size:12px}
+.panel{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 12px 36px #0003}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#1a3040;color:var(--fg)}button.primary{background:var(--accent);color:#09202d;border-color:var(--accent);font-weight:700}button:hover{filter:brightness(1.12)}
+.api{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.api input{min-width:240px;flex:1}
+input{width:100%;min-width:0;background:#0b1721;border:1px solid var(--line);border-radius:7px;color:var(--fg);padding:9px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 14px}.field{display:grid;gap:5px}.field label{color:var(--muted);font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.metric{background:#0b1721;border:1px solid var(--line);border-radius:9px;padding:12px}.metric b{display:block;font-size:23px;font-variant-numeric:tabular-nums}.metric span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.result>div{padding:12px;background:#0b1721;border:1px solid var(--line);border-radius:9px}.result small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}.result strong{font-size:20px}.normal{color:var(--ok)}.elevated{color:var(--warn)}.high{color:var(--bad)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071018;border:1px solid var(--line);padding:12px;border-radius:8px;color:#c4d7e5}
+.status{font-size:13px;color:var(--muted)}a{color:var(--accent)}.footer{font-size:12px}
+@media(max-width:600px){body{padding:16px 10px 40px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div><h1>SpaceGuard AI · ML Anomaly Lab</h1><p>Telemetry anomaly detection using a trained Isolation Forest model.</p></div>
+    <span class="tag">SIMULATED DATA ONLY</span>
+  </header>
+
+  <section class="panel">
+    <div class="api">
+      <label for="apiBase">API endpoint</label>
+      <input id="apiBase" value="http://127.0.0.1:8001" aria-label="API base URL">
+      <button id="healthBtn">Check service</button>
+      <span id="health" class="status">Not checked</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Model benchmark · held-out test set</h2>
+    <div id="metrics" class="metrics"><p>Load the evaluation report after training the model.</p></div>
+    <p id="metricsNote" class="footer">Metrics compare Isolation Forest with a transparent threshold baseline using the same test records.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Test a telemetry record</h2>
+    <div class="toolbar" style="margin-bottom:14px">
+      <button type="button" id="nominalBtn">Load nominal example</button>
+      <button type="button" id="anomalyBtn">Load anomaly example</button>
+      <button type="button" id="clearBtn">Clear result</button>
+    </div>
+    <div class="fields">
+      <div class="field"><label for="altitude_km">Altitude (km)</label><input id="altitude_km" type="number" step="any" value="550"></div>
+      <div class="field"><label for="speed_kms">Speed (km/s)</label><input id="speed_kms" type="number" step="any" value="7.58"></div>
+      <div class="field"><label for="along_track_error_km">Along-track error (km)</label><input id="along_track_error_km" type="number" step="any" value="0.03"></div>
+      <div class="field"><label for="cross_track_error_km">Cross-track error (km)</label><input id="cross_track_error_km" type="number" step="any" value="-0.02"></div>
+      <div class="field"><label for="attitude_rate_dps">Attitude rate (°/s)</label><input id="attitude_rate_dps" type="number" step="any" value="0.025"></div>
+      <div class="field"><label for="bus_power_deviation_pct">Bus power deviation (%)</label><input id="bus_power_deviation_pct" type="number" step="any" value="1.2"></div>
+      <div class="field"><label for="signal_to_noise_db">Signal-to-noise (dB)</label><input id="signal_to_noise_db" type="number" step="any" value="23"></div>
+      <div class="field"><label for="packet_loss_pct">Packet loss (%)</label><input id="packet_loss_pct" type="number" step="any" value="0.5"></div>
+      <div class="field"><label for="temperature_c">Temperature (°C)</label><input id="temperature_c" type="number" step="any" value="18"></div>
+    </div>
+    <div class="toolbar" style="margin-top:16px"><button class="primary" id="predictBtn">Run anomaly detection</button><span id="predictStatus" class="status"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Detection result</h2>
+    <div id="result" class="result"><p>Submit a telemetry record to see model output and rule-based comparison.</p></div>
+    <details style="margin-top:12px"><summary>Raw API response</summary><pre id="raw">No prediction yet.</pre></details>
+  </section>
+
+  <p class="footer">This is an educational prototype. Its telemetry is synthetically generated and the model is not trained or validated for real spacecraft operations, fault diagnosis, or collision avoidance. <a href="../index.html">Return to the orbital simulation</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const featureIds=["altitude_km","speed_kms","along_track_error_km","cross_track_error_km","attitude_rate_dps","bus_power_deviation_pct","signal_to_noise_db","packet_loss_pct","temperature_c"];
+const nominal=[550,7.58,0.03,-0.02,0.025,1.2,23,0.5,18];
+const anomaly=[553,7.35,1.4,0.9,0.45,22,7,32,22];
+function base(){return $("apiBase").value.trim().replace(/\/$/,"");}
+function record(){const o={};for(const id of featureIds){const v=$(id).value;if(v==="")throw new Error("Enter a value for "+id);o[id]=Number(v);if(!Number.isFinite(o[id]))throw new Error("Invalid number for "+id);}return o;}
+function setExample(values){featureIds.forEach((id,i)=>$(id).value=values[i]);$("result").innerHTML="<p>Example loaded. Run anomaly detection to evaluate it.</p>";$("raw").textContent="No prediction yet.";}
+async function request(path,options={}){const response=await fetch(base()+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||response.statusText);return payload;}
+function percent(x){return (100*x).toFixed(1)+"%";}
+async function health(){const target=$("health");target.textContent="Checking…";try{const d=await request("/health");target.textContent=d.model_loaded?"API online · model loaded":"API online · train model first";target.className="status "+(d.model_loaded?"normal":"elevated");await loadMetrics();}catch(e){target.textContent="Unavailable: "+e.message;target.className="status high";}}
+async function loadMetrics(){try{const m=await request("/metrics");const a=m.isolation_forest,b=m.rule_baseline;$("metrics").innerHTML=[
+["ML F1",percent(a.f1)],["Rule baseline F1",percent(b.f1)],["ML precision",percent(a.precision)],["ML recall",percent(a.recall)],["ML ROC-AUC",a.roc_auc.toFixed(3)],["Test records",m.test_rows.toLocaleString()]
+].map(([label,value])=>'<div class="metric"><span>'+label+'</span><b>'+value+'</b></div>').join("");$("metricsNote").textContent="Synthetic benchmark · "+m.rows.toLocaleString()+" total records · "+m.test_rows.toLocaleString()+" untouched test records. "+m.disclaimer;}catch(e){$("metrics").innerHTML="<p>Benchmark not available yet: "+e.message+"</p>";}}
+async function predict(){const btn=$("predictBtn");btn.disabled=true;$("predictStatus").textContent="Scoring telemetry…";try{const data=await request("/predict",{method:"POST",body:JSON.stringify([record()])});const p=data.predictions[0];const cls=p.severity.toLowerCase();$("result").innerHTML=[
+["ML classification",p.is_anomaly?"ANOMALY":"NORMAL"],["Severity",p.severity],["Anomaly score",p.anomaly_score.toFixed(5)],["Learned threshold",p.threshold.toFixed(5)],["Rule-based result",p.rule_based_anomaly?"ANOMALY":"NORMAL"],["Detector agreement",p.detectors_agree?"AGREE":"DISAGREE"]
+].map(([k,v],i)=>'<div><small>'+k+'</small><strong class="'+(i<2?cls:"")+'">'+v+'</strong></div>').join("");$("raw").textContent=JSON.stringify(p,null,2);$("predictStatus").textContent="Prediction complete.";}catch(e){$("predictStatus").textContent=e.message;}finally{btn.disabled=false;}}
+$("healthBtn").addEventListener("click",health);
+$("predictBtn").addEventListener("click",predict);
+$("nominalBtn").addEventListener("click",()=>setExample(nominal));
+$("anomalyBtn").addEventListener("click",()=>setExample(anomaly));
+$("clearBtn").addEventListener("click",()=>{$("result").innerHTML="<p>Submit a telemetry record to see results.</p>";$("raw").textContent="No prediction yet.";});
+health();
+</script>
+</body>
+</html>

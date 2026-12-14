@@ -34,7 +34,13 @@ Terminal 2 — static web server:
 python3 -m http.server 8000
 ```
 
-Then open `http://127.0.0.1:8000/ml/dashboard.html`. The dashboard checks API health, displays the benchmark metrics, and sends entered telemetry to `POST /predict`. The API also exposes interactive docs at `http://127.0.0.1:8001/docs`.
+Then open `http://127.0.0.1:8000/ml/dashboard.html`. The dashboard checks API health, displays benchmark metrics, and sends entered telemetry to `POST /predict`. The API exposes `GET /health`, `GET /metrics`, and interactive docs at `http://127.0.0.1:8001/docs`.
+
+## Tests
+
+```bash
+python -m unittest ml/test_pipeline.py
+```
 
 ## Telemetry features
 

@@ -3,8 +3,12 @@ import unittest
 
 import numpy as np
 
-from generate_data import FEATURES, generate
-from predict import predict_records
+try:
+    from .generate_data import FEATURES, generate
+    from .predict import predict_records
+except ImportError:  # Support running this test file directly from ml/.
+    from generate_data import FEATURES, generate
+    from predict import predict_records
 
 
 class FixedModel:

@@ -1,0 +1,4 @@
+data/*.csv
+models/*.joblib
+reports/*.json
+__pycache__/

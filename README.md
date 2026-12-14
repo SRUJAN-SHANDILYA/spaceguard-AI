@@ -51,7 +51,13 @@ Original JavaScript simulation tests:
 node engine.test.js
 ```
 
-ML pipeline setup and commands are documented in [ml/README.md](ml/README.md). The generated dataset and trained model are excluded from version control; run the generator and trainer locally to create them.
+ML extension tests:
+
+```bash
+python -m unittest ml/test_pipeline.py
+```
+
+The generated dataset and trained model are excluded from version control; run the generator and trainer locally to create them.
 
 ## Project layout
 
@@ -67,6 +73,7 @@ ml/
   predict.py        shared batch inference helper
   api.py            FastAPI inference and metrics endpoints
   dashboard.html    browser UI for model evaluation and predictions
+  test_pipeline.py  unit tests for generation and inference output
   requirements.txt  Python dependencies
   README.md         ML setup and usage notes
 ```

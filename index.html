@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Saira+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
@@ -27,13 +27,14 @@
     </div>
   </header>
 
-  <div class="notice"><span class="chip">Simulated</span><span>Orbits, debris and anomalies here are generated for demonstration. Risk and response results come from transparent rules, not a trained threat-detection model.</span></div>
+  <div class="notice"><span class="chip">Simulated</span><span>The orbital catalogue and events are generated for demonstration. The original decision-centre classifier remains rule-based; the separate ML Anomaly Lab adds a trained Isolation Forest experiment on synthetic telemetry.</span></div>
 
   <nav class="tabs" role="tablist" aria-label="Modules">
     <button class="tab" role="tab" id="t-explorer" data-tab="explorer" aria-selected="true"><span class="n">1</span>Orbital Surveillance Explorer</button>
     <button class="tab" role="tab" id="t-collision" data-tab="collision" aria-selected="false"><span class="n">2</span>Collision Risk Predictor</button>
     <button class="tab" role="tab" id="t-decision" data-tab="decision" aria-selected="false"><span class="n">3</span>Space Defence Decision Centre</button>
     <button class="tab" role="tab" id="t-method" data-tab="method" aria-selected="false">Method and limits</button>
+    <a class="tab" href="ml/dashboard.html" style="text-decoration:none;color:var(--accent)">ML Anomaly Lab ↗</a>
   </nav>
 
   <!-- MODULE 1 -->
@@ -133,19 +134,19 @@
         <div class="panel"><h2>What is simulated</h2><ul>
           <li>The catalogue of about 250 objects is generated from a fixed random seed with realistic orbit families: sun-synchronous, a 550 km shell, navigation orbits, geostationary belt and a debris cloud.</li>
           <li>Three conjunction scenarios are constructed so the demo has known close approaches. Their secondary objects are marked as scenario objects in the inspector.</li>
-          <li>Anomaly telemetry is scripted. The classifier and the response ranking are rule-based and every rule is shown on screen.</li>
+          <li>The original decision-centre anomaly feed remains scripted and rule-based. The separate ML Anomaly Lab trains and evaluates Isolation Forest on generated telemetry.</li>
         </ul></div>
         <div class="panel"><h2>Known limits</h2><ul>
           <li>No J2 oblateness, drag or solar radiation pressure, so positions drift from reality after hours.</li>
           <li>Uncertainty is a single isotropic number. Real conjunction assessment uses full covariance matrices from tracking data.</li>
           <li>Altitude uses a spherical Earth. The Earth texture is a graticule only.</li>
-          <li>Nothing here is a trained model, and nothing here is an operational defence system.</li>
+          <li>The ML experiment uses synthetic patterns and is not validated for real satellite data or operational use.</li>
         </ul></div>
         <div class="panel"><h2>Next steps</h2><ul>
           <li>Load real two-line element sets from CelesTrak and propagate with SGP4.</li>
           <li>Replace the isotropic Pc with a two-dimensional encounter-plane integral using covariance from conjunction data messages.</li>
           <li>Add J2 and drag, then compare against reference ephemerides.</li>
-          <li>Train an anomaly classifier on labelled telemetry and benchmark it against the rule set shown here.</li>
+          <li>Evaluate anomaly detection on authorised, representative telemetry with domain-validated labels.</li>
           <li>Add multi-satellite constellation planning for avoidance manoeuvres.</li>
         </ul></div>
       </div>
@@ -153,7 +154,7 @@
   </section>
 </div>
 
-<script src="js/engine.js"></script>
-<script src="js/app.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

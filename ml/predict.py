@@ -1,21 +1,36 @@
 """Shared prediction helpers for the API and batch inference."""
 import joblib
-import numpy as np
 import pandas as pd
+
 
 def load_bundle(path="ml/models/isolation_forest.joblib"):
     return joblib.load(path)
 
+
 def predict_records(records, bundle):
     frame = pd.DataFrame(records)
     features = bundle["features"]
-    missing = [c for c in features if c not in frame]
+    missing = [column for column in features if column not in frame]
     if missing:
         raise ValueError("Missing feature(s): " + ", ".join(missing))
-    x = frame[features].astype(float)
-    scores = -bundle["model"].decision_function(x)
-    threshold = bundle["threshold"]
-    return [{"anomaly_score": float(s), "is_anomaly": bool(s >= threshold),
-             "severity": "HIGH" if s >= threshold * 1.35 else
-                         "ELEVATED" if s >= threshold else "NORMAL"}
-            for s in scores]
+
+    values = frame[features].astype(float)
+    if values.isnull().any().any():
+        raise ValueError("Telemetry values must not contain nulls")
+    scores = -bundle["model"].decision_function(values)
+    threshold = float(bundle["threshold"])
+    output = []
+    for score in scores:
+        margin = float(score - threshold)
+        scale = max(abs(threshold), 1e-6)
+        severity = "HIGH" if margin >= 0.5 * scale else (
+            "ELEVATED" if margin >= 0 else "NORMAL"
+        )
+        output.append({
+            "anomaly_score": float(score),
+            "threshold": threshold,
+            "score_margin": margin,
+            "is_anomaly": bool(margin >= 0),
+            "severity": severity,
+        })
+    return output
